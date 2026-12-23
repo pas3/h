@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" manifest="cache.manifest">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark">
+<title>Bashir Electronic</title>
+<link rel="stylesheet" href="../bashir.css">
+<script src="jb.js"></script>
+</head>
+<body onload="handle672PageLoad();">
+<div id="fwBadge" class="fw-badge show" aria-live="polite">
+  <span style="color:#45f28a;">نجاح: <bdi id="passCounter" dir="ltr">0</bdi></span>
+  <span style="color:#ffffff; margin: 0 10px;"></span>
+  <span>إصدار النظام المكتشف: <bdi id="fwVersion" dir="ltr">---</bdi></span>
+</div>
+<script>
+(function detectFirmwareVersion() {
+    var match = navigator.userAgent.match(/PlayStation 4[ /]([\d.]+)/i);
+    var value = match ? match[1] : '---';
+    var versionElement = document.getElementById('fwVersion');
+    if (versionElement) versionElement.textContent = value;
+})();
+</script>
+<script>
+window.goldhenLoadStarted = false;
+window.goldhenStatusFinal = false;
+window.pending672Status = null;
+window.setStatusMessage = function(message, status) {
+    var el = document.getElementById('msgs');
+    if (!el) {
+        window.pending672Status = { message: message, status: status };
+        return;
+    }
+    el.textContent = message;
+    el.classList.remove('msg-success', 'msg-failure', 'msg-progress');
+    if (status === 'success' || status === 'failure' || status === 'progress') {
+        el.classList.add('msg-' + status);
+    }
+};
+window.cacheJustInstalled672 = false;
+window.exploit672Initialized = false;
+window.exploit672InitStarted = false;
+window.goldhenStartAfterInit672 = false;
+window.initialize672Exploit = function(startGoldhen) {
+    if (startGoldhen) window.goldhenStartAfterInit672 = true;
+    if (window.exploit672Initialized) {
+        if (window.goldhenStartAfterInit672 && !window.cacheJustInstalled672 && !window.goldhenLoadStarted) {
+            window.goldhenStartAfterInit672 = false;
+            setTimeout(function() { if (typeof load_goldhen === 'function') load_goldhen(); }, 50);
+        }
+        return;
+    }
+    if (window.exploit672InitStarted) return;
+    window.exploit672InitStarted = true;
+    var script = document.createElement('script');
+    script.async = false;
+    script.src = 'exploit_init.js';
+    script.onload = function() {
+        window.exploit672Initialized = true;
+        window.exploit672InitStarted = false;
+        if (window.goldhenStartAfterInit672 && !window.cacheJustInstalled672 && !window.goldhenLoadStarted) {
+            window.goldhenStartAfterInit672 = false;
+            setTimeout(function() { if (typeof load_goldhen === 'function') load_goldhen(); }, 50);
+        }
+    };
+    script.onerror = function() {
+        window.exploit672InitStarted = false;
+        window.setStatusMessage('تعذر تحميل ملف تهيئة الاستغلال المحلي. تحقق من تثبيت الكاش.', 'failure');
+    };
+    document.getElementsByTagName('head')[0].appendChild(script);
+};
+window.handle672PageLoad = function() {
+    if (localStorage.cached672 === 'yes' && !window.cacheJustInstalled672) {
+        window.initialize672Exploit(true);
+    }
+};
+(function attach672CacheEvents() {
+    var appCache = window.applicationCache;
+    if (!appCache) {
+        window.setStatusMessage('متصفح الجهاز لا يتيح التخزين المؤقت المطلوب لإصدار 6.72.', 'failure');
+        return;
+    }
+    appCache.onprogress = function(e) {
+        if (window.goldhenLoadStarted) return;
+        var percent = e && e.total ? Math.round((e.loaded / e.total) * 100) : 0;
+        var el = document.getElementById('msgs');
+        if (!el) {
+            window.pending672Status = {
+                message: 'جارٍ تثبيت ذاكرة التخزين المؤقت دون اتصال بالإنترنت: ' + percent + '%',
+                status: 'progress'
+            };
+            return;
+        }
+        el.textContent = 'جارٍ تثبيت ذاكرة التخزين المؤقت دون اتصال بالإنترنت: ';
+        var percentNode = document.createElement('bdi');
+        percentNode.setAttribute('dir', 'ltr');
+        percentNode.textContent = String(percent) + '%';
+        el.appendChild(percentNode);
+        el.classList.remove('msg-success', 'msg-failure', 'msg-progress');
+        el.classList.add('msg-progress');
+    };
+    appCache.oncached = function() {
+        var wasCached = localStorage.cached672 === 'yes';
+        localStorage.cached672 = 'yes';
+        if (!wasCached) window.cacheJustInstalled672 = true;
+        window.initialize672Exploit(false);
+        if (window.goldhenLoadStarted) return;
+        window.setStatusMessage('تم تثبيت ذاكرة التخزين المؤقت بنجاح ✔', 'success');
+        setTimeout(function() {
+            if (!window.goldhenLoadStarted) {
+                window.setStatusMessage('يرجى قطع الاتصال بالشبكة، وإغلاق المتصفح، ثم إعادة تشغيله ...', 'progress');
+            }
+        }, 2000);
+    };
+    appCache.onnoupdate = function() {
+        localStorage.cached672 = 'yes';
+        window.initialize672Exploit(false);
+        if (!window.goldhenLoadStarted) {
+            window.setStatusMessage('ذاكرة التخزين المؤقت مثبتة ومحدثة مسبقاً.', 'success');
+        }
+    };
+    appCache.onerror = function() {
+        if (localStorage.cached672 === 'yes') {
+                return;
+        }
+        window.setStatusMessage('تعذر تثبيت الكاش لأول مرة. اتصل بالإنترنت وتأكد من وجود مساحة خالية كافية، ثم أعد فتح الصفحة.', 'failure');
+    };
+})();
+<!-- Experimental: exploit bootstrap is loaded after AppCache readiness. -->
+</script>
+<hr>
+<br>
+<h1 id="msgs" class="msg-progress" aria-live="polite">جارٍ تحميل GoldHEN... يُرجى الانتظار</h1>
+<h1 style="margin-top: 32px; font-size: 16px; font-weight: normal; color: #ffffff;">
+  <span style="color: #ffffff;">تصميم وتطوير:</span>
+  <span style="color: #00e1ff;">بشير لصيانة الأجهزة الإلكترونية : أجدابيا ليبيا - شارع طرابلس الداخلي.</span>
+  <span> - </span>
+  <bdi dir="ltr"><span style="color: #ffffff;">Special Thanks to:</span>
+  <span style="color: #00e1ff;">ItsJokerZz, Gamer Hack, AlAzif, ChendoChap</span></bdi>
+</h1>
+<script>
+if (window.pending672Status) {
+    window.setStatusMessage(window.pending672Status.message, window.pending672Status.status);
+    window.pending672Status = null;
+}
+</script>
+<script>
+if (localStorage.passcount == null) localStorage.passcount = 0;
+var passCounter = document.getElementById('passCounter');
+if (passCounter) passCounter.textContent = localStorage.passcount;
+function load_goldhen() {
+    window.goldhenLoadStarted = true;
+    window.goldhenStatusFinal = false;
+    window.setStatusMessage('جارٍ تحميل GoldHEN... يُرجى الانتظار', 'progress');
+    LoadedMSG = 'تم تحميل GoldHEN بنجاح  — بشير للصيانة';
+    PLfile = '../bashir.bin';
+    setTimeout(function() {
+        try {
+            jailbreak();
+        } catch (e) {
+            window.goldhenStatusFinal = true;
+            window.setStatusMessage('فشل تحميل ملف GoldHEN! يجب عليك إعادة تشغيل جهازك الآن والمحاولة مجدداً.', 'failure');
+        }
+    }, 500);
+}
+</script>
+</body>
+</html>
