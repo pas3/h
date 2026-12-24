@@ -1,0 +1,14 @@
+CACHE MANIFEST
+# Bashir Electronic - 6.72 - firmware badge replaces Fail counter - payload path updated - 2026-12-22
+
+CACHE:
+../bashir.svg
+../bashir.css
+../bashir.bin
+index.html
+jb.js
+exp_loader.js
+exploit_init.js
+
+NETWORK:
+*
