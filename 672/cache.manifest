@@ -1,0 +1,14 @@
+CACHE MANIFEST
+# v1 - Bashir Electronic 6.72
+
+CACHE:
+../bashir.svg
+../bashir.css
+../bashir.bin
+index.html
+jb.js
+exp_loader.js
+exploit_init.js
+
+NETWORK:
+*

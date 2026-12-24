@@ -1,0 +1,19 @@
+CACHE MANIFEST
+# v1 - Bashir Electronic (Unified Manifest)
+
+CACHE:
+bashir.svg
+bashir.css
+bashir.bin
+index.html
+bashir.html
+bashir/kernel.js
+bashir/main.js
+bashir/misc.js
+bashir/userland.js
+bashir/worker.js
+bashir/ps4/afterglow.js
+bashir/ps4/impl.js
+
+NETWORK:
+*

@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" manifest="bashir.manifest">
+<head>
+<meta charset="UTF-8">
+<title>Bashir Electronic</title>
+<link rel="stylesheet" href="bashir.css">
+</head>
+<body>
+<div id="fwBadge" class="fw-badge show" aria-live="polite">
+  إصدار النظام المكتشف: <bdi id="fwVersion" dir="ltr">---</bdi>
+</div>
+<br>
+<h1 id="msgs" style="font-size: 30px;margin-top: 77px;margin-bottom: 455px;">جارٍ تحميل GoldHEN، يُرجى الانتظار.</h1>
+<h1 style="margin-top: 32px; font-size: 16px; font-weight: normal; color: #ffffff;">
+  <span style="color: #ffffff;">تصميم وتطوير:</span>
+  <span style="color: #00e1ff;">بشير لصيانة الأجهزة الإلكترونية : أجدابيا ليبيا - شارع طرابلس الداخلي.</span>
+  <span> - </span>
+  <bdi dir="ltr"><span style="color: #ffffff;">Special Thanks to:</span>
+  <span style="color: #00e1ff;">ItsJokerZz, Gamer Hack, AlAzif, ChendoChap</span></bdi>
+</h1>
+
+<script>
+var uaFull = navigator.userAgent;
+var match = uaFull.match(/PlayStation 4[ /]([\d.]+)/i);
+var isPS4 = match !== null;
+var fwVersion = isPS4 ? match[1] : "Unknown";
+var fwNum = parseFloat(fwVersion);
+
+var msgsEl = document.getElementById("msgs");
+var fwEl = document.getElementById("fwVersion");
+if (fwEl) {
+    fwEl.textContent = fwVersion;
+}
+
+function onScriptError() {
+    if (msgsEl) {
+        msgsEl.innerHTML = "تعذر تحميل ملف التشغيل المحلي. تحقق من تثبيت الكاش ثم أعد فتح المتصفح.";
+    }
+}
+
+if (!isPS4) {
+    if (msgsEl) {
+        msgsEl.innerHTML = "هذه الصفحة مخصصة لأجهزة PS4 المدعومة فقط.";
+    }
+} else if (fwNum === 6.72) {
+    window.location.replace("672/index.html");
+} else if (fwNum >= 9.00 && fwNum <= 14.02) {
+    var cacheReady = window.applicationCache && window.applicationCache.status === 0;
+    if (cacheReady) {
+        window.location.replace("bashir.html");
+    } else {
+        var script = document.createElement("script");
+        script.src = "bashir/main.js";
+        script.onerror = onScriptError;
+        document.head.appendChild(script);
+    }
+} else {
+    if (msgsEl) {
+        msgsEl.innerHTML = 'إصدار النظام غير مدعوم في هذه النسخة: <span style="color: red;">' + fwVersion + '</span>';
+    }
+}
+</script>
+</body>
+</html>
